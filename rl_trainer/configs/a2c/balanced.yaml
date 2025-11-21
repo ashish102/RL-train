@@ -1,0 +1,58 @@
+# ============================================================================
+# A2C (Advantage Actor-Critic) Configuration
+# ============================================================================
+# Algorithm Type: Policy gradient, On-policy
+# Action Space: Discrete and Continuous
+# Best for: Fast training, multi-task learning
+# Paper: https://arxiv.org/abs/1602.01783
+# ============================================================================
+
+algorithm: A2C
+
+# Training Configuration
+training:
+  total_timesteps: 1000000
+  learning_rate: 0.0007
+  gamma: 0.99
+  n_steps: 5
+  vf_coef: 0.5
+  ent_coef: 0.0
+  max_grad_norm: 0.5
+  rms_prop_eps: 0.00001
+  use_rms_prop: true
+  gae_lambda: null
+  normalize_advantage: false
+
+# Network Architecture
+network:
+  policy_type: "MlpPolicy"
+  net_arch: null
+  activation_fn: "tanh"
+  log_std_init: 0.0
+  ortho_init: true
+
+# Advanced Options
+advanced:
+  seed: null
+  device: "auto"
+  verbose: 1
+  use_sde: false
+  sde_sample_freq: -1
+
+# Callbacks
+callbacks:
+  checkpoint:
+    enabled: true
+    save_freq: 50000
+    save_path: "./checkpoints/"
+    name_prefix: "a2c_model"
+  early_stopping:
+    enabled: false
+    patience: 100000
+
+# Evaluation
+evaluation:
+  enabled: true
+  eval_freq: 10000
+  n_eval_episodes: 5
+  deterministic: true

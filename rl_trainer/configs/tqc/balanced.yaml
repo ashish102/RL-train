@@ -1,0 +1,60 @@
+# ============================================================================
+# TQC (Truncated Quantile Critics) Configuration
+# ============================================================================
+# Algorithm Type: Actor-critic, Off-policy, Distributional
+# Action Space: Continuous ONLY
+# Best for: Continuous control with better sample efficiency than SAC
+# Paper: https://arxiv.org/abs/2005.04269
+# Requires: pip install sb3-contrib
+# ============================================================================
+
+algorithm: TQC
+
+# Training Configuration
+training:
+  total_timesteps: 1000000
+  learning_rate: 0.0003
+  gamma: 0.99
+  buffer_size: 1000000
+  learning_starts: 10000
+  batch_size: 256
+  tau: 0.005
+  train_freq: 1
+  gradient_steps: 1
+  ent_coef: "auto"
+  target_entropy: "auto"
+  n_critics: 2
+  n_quantiles: 25
+  top_quantiles_to_drop: 2
+
+# Network Architecture
+network:
+  policy_type: "MlpPolicy"
+  net_arch:
+    pi: [256, 256]
+    qf: [256, 256]
+  activation_fn: "relu"
+
+# Advanced Options
+advanced:
+  seed: null
+  device: "auto"
+  verbose: 1
+  use_sde: false
+  sde_sample_freq: -1
+  optimize_memory_usage: false
+
+# Callbacks
+callbacks:
+  checkpoint:
+    enabled: true
+    save_freq: 50000
+    save_path: "./checkpoints/"
+    name_prefix: "tqc_model"
+
+# Evaluation
+evaluation:
+  enabled: true
+  eval_freq: 10000
+  n_eval_episodes: 5
+  deterministic: true

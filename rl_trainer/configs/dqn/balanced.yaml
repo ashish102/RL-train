@@ -1,0 +1,86 @@
+# ============================================================================
+# DQN (Deep Q-Network) Configuration
+# ============================================================================
+# Algorithm Type: Value-based, Off-policy
+# Action Space: Discrete only
+# Best for: Atari games, grid worlds, discrete control tasks
+# Paper: https://arxiv.org/abs/1312.5602
+# ============================================================================
+
+algorithm: DQN
+
+# Training Configuration
+training:
+  total_timesteps: 1000000  # Total number of samples to train on
+
+  # Learning rate (Adam optimizer)
+  # Higher: faster learning but less stable
+  # Lower: slower but more stable
+  # Common range: 1e-5 to 1e-3
+  learning_rate: 0.0001
+
+  # Discount factor for future rewards (gamma)
+  # Higher (0.99): considers long-term rewards
+  # Lower (0.9): focuses on immediate rewards
+  gamma: 0.99
+
+  # Size of replay buffer (experience memory)
+  # Larger: more diverse samples, more memory usage
+  buffer_size: 100000
+
+  # Number of environment steps before starting training
+  learning_starts: 50000
+
+  # Mini-batch size for training
+  batch_size: 32
+
+  # Soft update coefficient for target network
+  tau: 1.0
+
+  # How often to update target network (in gradient steps)
+  target_update_interval: 10000
+
+  # How often to train the network (in environment steps)
+  train_freq: 4
+
+  # Number of gradient steps per update
+  gradient_steps: 1
+
+  # Whether to optimize memory usage
+  optimize_memory_usage: false
+
+# Exploration Configuration
+exploration:
+  exploration_initial_eps: 1.0
+  exploration_final_eps: 0.05
+  exploration_fraction: 0.1
+
+# Network Architecture
+network:
+  policy_type: "MlpPolicy"
+  net_arch: [64, 64]
+  activation_fn: "relu"
+
+# Advanced Options
+advanced:
+  seed: null
+  device: "auto"
+  verbose: 1
+
+# Callbacks
+callbacks:
+  checkpoint:
+    enabled: true
+    save_freq: 50000
+    save_path: "./checkpoints/"
+    name_prefix: "dqn_model"
+  early_stopping:
+    enabled: false
+    patience: 100000
+
+# Evaluation
+evaluation:
+  enabled: true
+  eval_freq: 10000
+  n_eval_episodes: 5
+  deterministic: true

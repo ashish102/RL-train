@@ -1,0 +1,58 @@
+# ============================================================================
+# TRPO (Trust Region Policy Optimization) Configuration
+# ============================================================================
+# Algorithm Type: Policy gradient, On-policy
+# Action Space: Discrete and Continuous
+# Best for: Tasks requiring very stable updates, robotics safety
+# Paper: https://arxiv.org/abs/1502.05477
+# Requires: pip install sb3-contrib
+# ============================================================================
+
+algorithm: TRPO
+
+# Training Configuration
+training:
+  total_timesteps: 1000000
+  gamma: 0.99
+  n_steps: 2048
+  batch_size: 128
+  gae_lambda: 0.95
+  target_kl: 0.01
+  cg_max_steps: 15
+  cg_damping: 0.1
+  line_search_max_iter: 10
+  line_search_shrinking_factor: 0.8
+  n_critic_updates: 10
+  normalize_advantage: true
+
+# Network Architecture
+network:
+  policy_type: "MlpPolicy"
+  net_arch:
+    - pi: [64, 64]
+      vf: [64, 64]
+  activation_fn: "tanh"
+  ortho_init: true
+  log_std_init: 0.0
+  use_sde: false
+
+# Advanced Options
+advanced:
+  seed: null
+  device: "auto"
+  verbose: 1
+
+# Callbacks
+callbacks:
+  checkpoint:
+    enabled: true
+    save_freq: 50000
+    save_path: "./checkpoints/"
+    name_prefix: "trpo_model"
+
+# Evaluation
+evaluation:
+  enabled: true
+  eval_freq: 10000
+  n_eval_episodes: 5
+  deterministic: true

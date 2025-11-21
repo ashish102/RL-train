@@ -1,0 +1,47 @@
+# ============================================================================
+# ARS (Augmented Random Search) Configuration
+# ============================================================================
+# Algorithm Type: Evolution strategy, Derivative-free
+# Action Space: Continuous ONLY
+# Best for: Simple continuous control, when gradients are problematic
+# Paper: https://arxiv.org/abs/1803.07055
+# Requires: pip install sb3-contrib
+# ============================================================================
+
+algorithm: ARS
+
+# Training Configuration
+training:
+  total_timesteps: 1000000
+  n_delta: 8
+  n_top_directions: 8
+  learning_rate: 0.02
+  delta_std: 0.03
+  alive_bonus_offset: 0.0
+  normalize_observations: true
+
+# Network Architecture
+network:
+  policy_type: "LinearPolicy"
+
+# Advanced Options
+advanced:
+  seed: null
+  device: "cpu"
+  verbose: 1
+  zero_mean: true
+
+# Callbacks
+callbacks:
+  checkpoint:
+    enabled: true
+    save_freq: 50000
+    save_path: "./checkpoints/"
+    name_prefix: "ars_model"
+
+# Evaluation
+evaluation:
+  enabled: true
+  eval_freq: 10000
+  n_eval_episodes: 5
+  deterministic: true

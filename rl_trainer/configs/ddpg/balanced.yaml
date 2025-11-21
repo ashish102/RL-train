@@ -1,0 +1,56 @@
+# ============================================================================
+# DDPG (Deep Deterministic Policy Gradient) Configuration
+# ============================================================================
+# Algorithm Type: Actor-critic, Off-policy, Deterministic
+# Action Space: Continuous ONLY
+# Note: TD3 is generally preferred over DDPG
+# Paper: https://arxiv.org/abs/1509.02971
+# ============================================================================
+
+algorithm: DDPG
+
+# Training Configuration
+training:
+  total_timesteps: 1000000
+  learning_rate: 0.001
+  gamma: 0.99
+  buffer_size: 1000000
+  learning_starts: 100
+  batch_size: 100
+  tau: 0.005
+  train_freq: 1
+  gradient_steps: -1
+
+  # Action noise
+  action_noise_std: 0.1
+  action_noise_type: "ornstein-uhlenbeck"
+  ou_theta: 0.15
+  ou_sigma: 0.2
+
+# Network Architecture
+network:
+  policy_type: "MlpPolicy"
+  net_arch: [400, 300]
+  activation_fn: "relu"
+
+# Advanced Options
+advanced:
+  seed: null
+  device: "auto"
+  verbose: 1
+  optimize_memory_usage: false
+
+# Callbacks
+callbacks:
+  checkpoint:
+    enabled: true
+    save_freq: 50000
+    save_path: "./checkpoints/"
+    name_prefix: "ddpg_model"
+
+# Evaluation
+evaluation:
+  enabled: true
+  eval_freq: 10000
+  n_eval_episodes: 5
+  deterministic: true
