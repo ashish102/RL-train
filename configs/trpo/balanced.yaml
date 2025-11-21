@@ -1,0 +1,84 @@
+# ============================================================================
+# TRPO (Trust Region Policy Optimization)
+# On-policy, trust-region policy gradient | Action space: Discrete & Continuous
+# Best for: Very stable updates, safety-focused robotics
+# Paper: https://arxiv.org/abs/1502.05477 | Requires: sb3-contrib
+# ============================================================================
+
+algorithm: TRPO
+use_preset: balanced
+
+training:
+  total_timesteps: 1000000
+  gamma: 0.99
+  n_steps: 2048
+  batch_size: 128
+  gae_lambda: 0.95
+  target_kl: 0.01               # Trust-region KL limit
+  vf_coef: 0.5
+  cg_max_steps: 15              # Conjugate gradient iterations
+  cg_damping: 0.1
+  line_search_max_iter: 10
+  line_search_shrinking_factor: 0.8
+  n_critic_updates: 10
+  normalize_advantage: true
+
+network:
+  policy_type: "MlpPolicy"
+  net_arch: [ {pi: [64, 64], vf: [64, 64]} ]
+  activation_fn: "tanh"
+  ortho_init: true
+  log_std_init: 0.0
+  use_sde: false
+
+advanced:
+  seed: null
+  device: "auto"
+  verbose: 1
+  normalize_observations: false
+  normalize_reward: false
+
+callbacks:
+  checkpoint:
+    enabled: true
+    save_freq: 50000
+    save_path: "./checkpoints/trpo/"
+    name_prefix: "trpo_model"
+  early_stopping:
+    enabled: false
+    patience: 10
+    min_evals: 3
+
+evaluation:
+  enabled: true
+  eval_freq: 10000
+  n_eval_episodes: 5
+  deterministic: true
+
+presets:
+  fast:
+    training:
+      total_timesteps: 150000
+      n_steps: 512
+      batch_size: 128
+      target_kl: 0.02
+    network:
+      net_arch: [ {pi: [32, 32], vf: [32, 32]} ]
+  balanced:
+    training:
+      total_timesteps: 1000000
+      n_steps: 2048
+      batch_size: 128
+      target_kl: 0.01
+    network:
+      net_arch: [ {pi: [64, 64], vf: [64, 64]} ]
+  best:
+    training:
+      total_timesteps: 3000000
+      n_steps: 4096
+      batch_size: 256
+      target_kl: 0.01
+      cg_max_steps: 20
+      line_search_max_iter: 15
+    network:
+      net_arch: [ {pi: [256, 256], vf: [256, 256]} ]

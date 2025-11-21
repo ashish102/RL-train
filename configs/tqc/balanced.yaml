@@ -1,0 +1,99 @@
+# ============================================================================
+# TQC (Truncated Quantile Critics)
+# Off-policy, distributional actor-critic | Action space: Continuous only
+# Best for: Sample-efficient continuous control, MuJoCo-style tasks
+# Paper: https://arxiv.org/abs/2005.04269 | Requires: sb3-contrib
+# ============================================================================
+
+algorithm: TQC
+use_preset: balanced
+
+training:
+  total_timesteps: 1000000
+  learning_rate: 0.0003
+  gamma: 0.99
+  buffer_size: 1000000
+  learning_starts: 10000
+  batch_size: 256
+  tau: 0.005
+  train_freq: 1
+  gradient_steps: 1
+  ent_coef: "auto"
+  target_entropy: "auto"
+  n_critics: 2
+  n_quantiles: 25
+  top_quantiles_to_drop: 2
+
+network:
+  policy_type: "MlpPolicy"
+  net_arch:
+    pi: [256, 256]
+    qf: [256, 256]
+  activation_fn: "relu"
+
+advanced:
+  seed: null
+  device: "auto"
+  verbose: 1
+  use_sde: false
+  sde_sample_freq: -1
+  optimize_memory_usage: false
+  normalize_observations: false
+  normalize_reward: false
+
+callbacks:
+  checkpoint:
+    enabled: true
+    save_freq: 50000
+    save_path: "./checkpoints/tqc/"
+    name_prefix: "tqc_model"
+  early_stopping:
+    enabled: false
+    patience: 10
+    min_evals: 3
+
+evaluation:
+  enabled: true
+  eval_freq: 10000
+  n_eval_episodes: 5
+  deterministic: true
+
+presets:
+  fast:
+    training:
+      total_timesteps: 150000
+      buffer_size: 50000
+      learning_starts: 2000
+      batch_size: 128
+      n_quantiles: 25
+      top_quantiles_to_drop: 2
+    network:
+      net_arch:
+        pi: [128, 128]
+        qf: [128, 128]
+  balanced:
+    training:
+      total_timesteps: 1000000
+      buffer_size: 1000000
+      learning_starts: 10000
+      batch_size: 256
+      tau: 0.005
+      ent_coef: "auto"
+    network:
+      net_arch:
+        pi: [256, 256]
+        qf: [256, 256]
+  best:
+    training:
+      total_timesteps: 5000000
+      buffer_size: 1000000
+      learning_starts: 10000
+      batch_size: 256
+      tau: 0.005
+      ent_coef: "auto"
+      n_quantiles: 50
+      top_quantiles_to_drop: 5
+    network:
+      net_arch:
+        pi: [400, 300]
+        qf: [400, 300]

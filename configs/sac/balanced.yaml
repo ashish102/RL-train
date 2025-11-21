@@ -1,0 +1,96 @@
+# ============================================================================
+# SAC (Soft Actor-Critic)
+# Off-policy, actor-critic | Action space: Continuous only
+# Best for: Sample-efficient continuous control, robotics
+# Paper: https://arxiv.org/abs/1801.01290
+# ============================================================================
+
+algorithm: SAC
+use_preset: balanced
+
+target_entropy_note: "auto uses -|A|; override for custom exploration"
+
+training:
+  total_timesteps: 1000000
+  learning_rate: 0.0003
+  gamma: 0.99
+  buffer_size: 1000000
+  learning_starts: 1000
+  batch_size: 256
+  tau: 0.005
+  train_freq: 1
+  gradient_steps: 1
+  ent_coef: "auto"                # auto tunes entropy temperature
+  target_entropy: "auto"
+  use_sde: false
+  sde_sample_freq: -1
+  use_sde_at_warmup: false
+
+network:
+  policy_type: "MlpPolicy"
+  net_arch:
+    pi: [256, 256]
+    qf: [256, 256]
+  activation_fn: "relu"
+  n_critics: 2
+  log_std_init: -3.0
+  use_squashed_gaussian: true
+
+advanced:
+  seed: null
+  device: "auto"
+  verbose: 1
+  optimize_memory_usage: false
+  normalize_observations: false
+  normalize_reward: false
+
+callbacks:
+  checkpoint:
+    enabled: true
+    save_freq: 50000
+    save_path: "./checkpoints/sac/"
+    name_prefix: "sac_model"
+  early_stopping:
+    enabled: false
+    patience: 10
+    min_evals: 3
+
+evaluation:
+  enabled: true
+  eval_freq: 10000
+  n_eval_episodes: 5
+  deterministic: true
+
+presets:
+  fast:
+    training:
+      total_timesteps: 150000
+      buffer_size: 50000
+      learning_starts: 1000
+      batch_size: 128
+    network:
+      net_arch:
+        pi: [128, 128]
+        qf: [128, 128]
+  balanced:
+    training:
+      total_timesteps: 1000000
+      buffer_size: 1000000
+      learning_starts: 1000
+      batch_size: 256
+    network:
+      net_arch:
+        pi: [256, 256]
+        qf: [256, 256]
+  best:
+    training:
+      total_timesteps: 5000000
+      buffer_size: 1000000
+      learning_starts: 5000
+      batch_size: 256
+      ent_coef: "auto"
+      tau: 0.005
+    network:
+      net_arch:
+        pi: [400, 300]
+        qf: [400, 300]

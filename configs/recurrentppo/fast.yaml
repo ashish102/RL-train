@@ -1,0 +1,99 @@
+# ============================================================================
+# RecurrentPPO (PPO with LSTM)
+# On-policy, recurrent policy gradient | Action space: Discrete & Continuous
+# Best for: Partially observable tasks requiring memory
+# Requires: sb3-contrib
+# ============================================================================
+
+algorithm: RecurrentPPO
+use_preset: fast
+
+training:
+  total_timesteps: 1000000
+  learning_rate: 0.0003
+  gamma: 0.99
+  n_steps: 2048
+  n_epochs: 10
+  batch_size: 64
+  gae_lambda: 0.95
+  clip_range: 0.2
+  clip_range_vf: null
+  vf_coef: 0.5
+  ent_coef: 0.0
+  max_grad_norm: 0.5
+  normalize_advantage: true
+  target_kl: null
+
+network:
+  policy_type: "MlpLstmPolicy"
+  lstm_hidden_size: 64
+  n_lstm_layers: 1
+  shared_lstm: true
+  enable_critic_lstm: true
+  lstm_kwargs:
+    enable_layer_norm: true
+  net_arch: []
+  mlp_extractor_net_arch: [ {pi: [64], vf: [64]} ]
+  activation_fn: "tanh"
+  ortho_init: true
+
+advanced:
+  seed: null
+  device: "auto"
+  verbose: 1
+  use_sde: false
+  sde_sample_freq: -1
+  normalize_observations: false
+  normalize_reward: false
+
+callbacks:
+  checkpoint:
+    enabled: true
+    save_freq: 50000
+    save_path: "./checkpoints/recurrent_ppo/"
+    name_prefix: "recurrent_ppo_model"
+  early_stopping:
+    enabled: false
+    patience: 10
+    min_evals: 3
+
+evaluation:
+  enabled: true
+  eval_freq: 10000
+  n_eval_episodes: 5
+  deterministic: true
+
+presets:
+  fast:
+    training:
+      total_timesteps: 150000
+      n_steps: 256
+      n_epochs: 4
+      batch_size: 64
+    network:
+      lstm_hidden_size: 64
+      n_lstm_layers: 1
+      mlp_extractor_net_arch: [ {pi: [32], vf: [32]} ]
+  balanced:
+    training:
+      total_timesteps: 1000000
+      n_steps: 2048
+      n_epochs: 10
+      batch_size: 64
+    network:
+      lstm_hidden_size: 64
+      n_lstm_layers: 1
+      mlp_extractor_net_arch: [ {pi: [64], vf: [64]} ]
+  best:
+    training:
+      total_timesteps: 5000000
+      n_steps: 2048
+      n_epochs: 10
+      batch_size: 128
+      gae_lambda: 0.95
+      clip_range: 0.2
+      clip_range_vf: null
+    network:
+      lstm_hidden_size: 128
+      n_lstm_layers: 2
+      mlp_extractor_net_arch: [ {pi: [128, 64], vf: [128, 64]} ]

@@ -1,0 +1,89 @@
+# ============================================================================
+# PPO (Proximal Policy Optimization)
+# On-policy, policy gradient | Action space: Discrete & Continuous
+# Best for: General-purpose RL, robotics, games; robust default choice
+# Paper: https://arxiv.org/abs/1707.06347
+# ============================================================================
+
+algorithm: PPO
+use_preset: best
+
+training:
+  total_timesteps: 1000000
+  learning_rate: 0.0003            # Can be float or schedule name
+  gamma: 0.99
+  n_steps: 2048                    # Rollout steps per update per env
+  n_epochs: 10                     # Policy update epochs
+  batch_size: 64
+  gae_lambda: 0.95
+  clip_range: 0.2
+  clip_range_vf: null              # null disables value clipping
+  vf_coef: 0.5
+  ent_coef: 0.0
+  max_grad_norm: 0.5
+  target_kl: null                  # Set (e.g., 0.01) for KL-based early stop
+  normalize_advantage: true
+
+network:
+  policy_type: "MlpPolicy"
+  net_arch: [ {pi: [64, 64], vf: [64, 64]} ]
+  activation_fn: "tanh"
+  ortho_init: true
+  log_std_init: 0.0
+  use_sde: false
+  sde_sample_freq: -1
+
+advanced:
+  seed: null
+  device: "auto"
+  verbose: 1
+  normalize_observations: false
+  normalize_reward: false
+
+callbacks:
+  checkpoint:
+    enabled: true
+    save_freq: 50000
+    save_path: "./checkpoints/ppo/"
+    name_prefix: "ppo_model"
+  early_stopping:
+    enabled: false
+    patience: 10
+    min_evals: 3
+
+evaluation:
+  enabled: true
+  eval_freq: 10000
+  n_eval_episodes: 5
+  deterministic: true
+
+presets:
+  fast:
+    training:
+      total_timesteps: 150000
+      n_steps: 128
+      n_epochs: 4
+      batch_size: 64
+    network:
+      net_arch: [ {pi: [32, 32], vf: [32, 32]} ]
+  balanced:
+    training:
+      total_timesteps: 1000000
+      n_steps: 2048
+      n_epochs: 10
+      batch_size: 64
+      learning_rate: 0.0003
+    network:
+      net_arch: [ {pi: [64, 64], vf: [64, 64]} ]
+  best:
+    training:
+      total_timesteps: 5000000
+      n_steps: 2048
+      n_epochs: 10
+      batch_size: 64
+      learning_rate: 0.0003
+      gae_lambda: 0.95
+      clip_range: 0.2
+      target_kl: 0.01
+    network:
+      net_arch: [ {pi: [256, 256], vf: [256, 256]} ]

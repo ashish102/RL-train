@@ -1,0 +1,99 @@
+# ============================================================================
+# TD3 (Twin Delayed DDPG)
+# Off-policy, deterministic actor-critic | Action space: Continuous only
+# Best for: Deterministic control, robotics; faster alternative to SAC
+# Paper: https://arxiv.org/abs/1802.09477
+# ============================================================================
+
+algorithm: TD3
+use_preset: fast
+
+target_policy_note: "Twin critics, delayed policy updates, target policy smoothing"
+
+training:
+  total_timesteps: 1000000
+  learning_rate: 0.001
+  gamma: 0.99
+  buffer_size: 1000000
+  learning_starts: 100
+  batch_size: 100
+  tau: 0.005
+  train_freq: 1
+  gradient_steps: -1
+  policy_delay: 2                 # Update policy every N critic updates
+  target_policy_noise: 0.2        # Noise added to target actions
+  target_noise_clip: 0.5          # Clip target noise
+  action_noise_std: 0.1           # Exploration noise for actor
+  action_noise_type: "normal"     # normal | ornstein-uhlenbeck
+  ou_theta: 0.15
+  ou_sigma: 0.2
+
+network:
+  policy_type: "MlpPolicy"
+  net_arch:
+    pi: [400, 300]
+    qf: [400, 300]
+  activation_fn: "relu"
+  n_critics: 2
+
+advanced:
+  seed: null
+  device: "auto"
+  verbose: 1
+  optimize_memory_usage: false
+  normalize_observations: false
+  normalize_reward: false
+
+callbacks:
+  checkpoint:
+    enabled: true
+    save_freq: 50000
+    save_path: "./checkpoints/td3/"
+    name_prefix: "td3_model"
+  early_stopping:
+    enabled: false
+    patience: 10
+    min_evals: 3
+
+evaluation:
+  enabled: true
+  eval_freq: 10000
+  n_eval_episodes: 5
+  deterministic: true
+
+presets:
+  fast:
+    training:
+      total_timesteps: 150000
+      buffer_size: 50000
+      batch_size: 100
+      learning_starts: 1000
+      target_policy_noise: 0.1
+    network:
+      net_arch:
+        pi: [64, 64]
+        qf: [64, 64]
+  balanced:
+    training:
+      total_timesteps: 1000000
+      buffer_size: 1000000
+      batch_size: 100
+      learning_rate: 0.001
+      policy_delay: 2
+      target_policy_noise: 0.2
+    network:
+      net_arch:
+        pi: [400, 300]
+        qf: [400, 300]
+  best:
+    training:
+      total_timesteps: 3000000
+      buffer_size: 1000000
+      batch_size: 256
+      learning_rate: 0.0005
+      policy_delay: 2
+      target_policy_noise: 0.2
+    network:
+      net_arch:
+        pi: [400, 300]
+        qf: [400, 300]
